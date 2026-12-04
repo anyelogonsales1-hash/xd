@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101115">
+  <title>Videoteca</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101115;
+      color: #f4f4f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #101115; }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    .shell { width: min(940px, calc(100% - 40px)); margin: 0 auto; }
+    header { border-bottom: 1px solid #292a31; }
+    .topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: #111; background: #c5f36a; font-size: 15px; }
+    .eyebrow { color: #a7a7b0; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    main { padding: 48px 0 90px; }
+    h1 { margin: 0; font-size: clamp(30px, 6vw, 46px); letter-spacing: -.055em; line-height: 1.06; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+    p { color: #aaaab4; line-height: 1.65; }
+    .intro { max-width: 640px; margin-bottom: 28px; }
+    .intro p { margin: 12px 0 0; }
+    .panel { padding: 24px; border: 1px solid #303139; border-radius: 18px; background: #191a20; }
+    .notice { margin: 22px 0; padding: 15px 17px; border: 1px solid #5a4928; border-radius: 12px; color: #f5d894; background: #282216; font-size: 14px; line-height: 1.55; }
+    .notice strong { color: #ffe8ad; }
+    .notice.error { border-color: #773c3c; color: #ffc0c0; background: #281a1a; }
+    .form-grid { display: grid; gap: 18px; margin-top: 21px; }
+    label { display: grid; gap: 8px; color: #dedee4; font-size: 13px; font-weight: 650; }
+    input, textarea { width: 100%; padding: 12px 13px; border: 1px solid #3a3b44; border-radius: 10px; outline: none; color: #f4f4f5; background: #111217; }
+    input:focus, textarea:focus { border-color: #c5f36a; box-shadow: 0 0 0 3px #c5f36a24; }
+    textarea { min-height: 88px; resize: vertical; }
+    .hint { margin: -2px 0 0; color: #85858f; font-size: 12px; font-weight: 400; line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; color: #101115; background: #c5f36a; font-weight: 750; text-decoration: none; cursor: pointer; }
+    .button:hover { background: #d3fa8b; }
+    .button.secondary { border-color: #393a43; color: #e6e6eb; background: #22232a; }
+    .button.danger { border-color: #713e43; color: #ffc4ca; background: #2a1c20; }
+    .button.small { min-height: 34px; padding: 0 11px; font-size: 12px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 32px 0 14px; }
+    .video-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 0; border-top: 1px solid #303139; }
+    .video-row:first-child { border-top: 0; }
+    .video-title { margin: 0 0 5px; font-weight: 700; }
+    .video-link { color: #aeb0b8; font-size: 12px; overflow-wrap: anywhere; }
+    .row-actions { display: flex; flex-shrink: 0; gap: 8px; }
+    .player-wrap { position: relative; width: 100%; padding-top: 56.25%; overflow: hidden; border: 1px solid #303139; border-radius: 16px; background: #08090c; }
+    .player-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-description { margin: 20px 0 0; white-space: pre-wrap; }
+    .ad-slot { display: grid; min-height: 92px; place-items: center; margin: 20px 0; border: 1px dashed #4a4b54; border-radius: 12px; color: #888994; background: #17181d; font-size: 12px; letter-spacing: .1em; }
+    .share-box { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+    .share-box input { flex: 1; }
+    .empty { padding: 25px 0; color: #a7a7b0; }
+    footer { padding: 20px 0 32px; border-top: 1px solid #292a31; color: #777984; font-size: 12px; line-height: 1.6; }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 28px, 940px); }
+      main { padding-top: 34px; }
+      .panel { padding: 18px; }
+      .video-row { align-items: flex-start; flex-direction: column; }
+      .share-box { align-items: stretch; flex-direction: column; }
+      .share-box .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="./" aria-label="Videoteca, inicio">
+        <span class="brand-mark" aria-hidden="true">▶</span>
+        <span>Videoteca</span>
+      </a>
+      <span class="eyebrow">Demo inicial</span>
+    </div>
+  </header>
+  <main class="shell" id="app"></main>
+  <footer>
+    <div class="shell">Esta es una demostración estática. Los videos se reproducen desde Bunny Stream.</div>
+  </footer>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "videoteca-videos-v1";
+      const seedVideo = {
+        id: "primer-video",
+        title: "Mi primer video",
+        description: "Video de ejemplo. Puedes cambiarlo o eliminarlo desde el panel de prueba.",
+        embedUrl: "https://player.mediadelivery.net/embed/831227/fabdac86-1238-4c31-a407-b37d04985782?autoplay=false&loop=false&muted=false&preload=true&responsive=true"
+      };
+      const app = document.querySelector("#app");
+      const params = new URLSearchParams(window.location.search);
+      let videos;
+      let storageErrorMessage = "";
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function safeEmbedUrl(value) {
+        try {
+          const url = new URL(value);
+          if (url.protocol !== "https:" || url.hostname !== "player.mediadelivery.net" ||
+              !/^\/embed\/\d+\/[a-zA-Z0-9-]+\/?$/.test(url.pathname)) {
+            return null;
+          }
+          return url.href;
+        } catch (error) {
+          if (error instanceof TypeError) return null;
+          throw error;
+        }
+      }
+
+      function saveVideos() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+          return true;
+        } catch (error) {
+          showStorageError(error);
+          return false;
+        }
+      }
+
+      function showStorageError(error) {
+        storageErrorMessage = error && error.name === "QuotaExceededError"
+          ? "El almacenamiento local está lleno. No se pudieron guardar los cambios."
+          : "El navegador no permitió guardar los cambios. Revisa la configuración de almacenamiento.";
+      }
+
+      function loadVideos() {
+        let stored;
+        try {
+          stored = localStorage.getItem(STORAGE_KEY);
+        } catch (error) {
+          showStorageError(error);
+          return [seedVideo];
+        }
+        if (stored === null) {
+          videos = [seedVideo];
+          saveVideos();
+          return videos;
+        }
+        try {
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) throw new SyntaxError("El contenido guardado no es una lista.");
+          return parsed.filter((video) =>
+            video && typeof video.id === "string" &&
+            typeof video.title === "string" &&
+            typeof video.description === "string" &&
+            safeEmbedUrl(video.embedUrl)
+          );
+        } catch (error) {
+          showStorageError(error);
+          return [];
+        }
+      }
+
+      function makeLink(id) {
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set("v", id);
+        return url.href;
+      }
+
+      function renderHome() {
+        const intro = element("section", "intro");
+        intro.append(
+          element("div", "eyebrow", "Enlaces de video"),
+          element("h1", "", "Videoteca"),
+          element("p", "", "Cada video tiene su propio enlace y su propia página de reproducción. Comparte únicamente el enlace del video.")
+        );
+        const panel = element("section", "panel");
+        panel.append(
+          element("h2", "", "Página principal"),
+          element("p", "", "El catálogo no se muestra en esta página. Abre un enlace directo para ver un video.")
+        );
+        const notice = element("div", "notice");
+        const strong = element("strong", "", "Nota de privacidad: ");
+        notice.append(strong, document.createTextNode("esta versión todavía no tiene inicio de sesión. El panel de prueba no es privado y los videos añadidos solo se guardan en este navegador."));
+        const adminLink = element("a", "button secondary", "Abrir panel de prueba");
+        adminLink.href = "?admin=1";
+        panel.append(notice, adminLink);
+        app.append(intro, panel);
+      }
+
+      function renderAdmin() {
+        const intro = element("section", "intro");
+        intro.append(
+          element("div", "eyebrow", "Administración de prueba"),
+          element("h1", "", "Añadir un video"),
+          element("p", "", "Pega el enlace de inserción de Bunny Stream. Se creará un enlace único para compartir.")
+        );
+        const warning = element("div", "notice");
+        warning.append(
+          element("strong", "", "Solo es una demostración: "),
+          document.createTextNode("no sube archivos ni protege el panel con contraseña. Los datos se guardan en este navegador y no se sincronizan con tus visitantes.")
+        );
+        const panel = element("section", "panel");
+        const form = element("form", "form-grid");
+
+        const titleLabel = element("label", "", "Título del video");
+        const titleInput = element("input");
+        titleInput.name = "title";
+        titleInput.required = true;
+        titleInput.maxLength = 100;
+        titleInput.placeholder = "Ej.: Mi video";
+        titleLabel.append(titleInput);
+
+        const descriptionLabel = element("label", "", "Descripción (opcional)");
+        const descriptionInput = element("textarea");
+        descriptionInput.name = "description";
+        descriptionInput.maxLength = 1000;
+        descriptionInput.placeholder = "Una breve descripción para la página del video";
+        descriptionLabel.append(descriptionInput);
+
+        const embedLabel = element("label", "", "Enlace de inserción de Bunny Stream");
+        const embedInput = element("input");
+        embedInput.name = "embedUrl";
+        embedInput.type = "url";
+        embedInput.required = true;
+        embedInput.placeholder = "https://player.mediadelivery.net/embed/...";
+        const hint = element("span", "hint", "En Bunny Stream, copia la URL del reproductor de inserción. Por seguridad, esta demo acepta enlaces player.mediadelivery.net.");
+        embedLabel.append(embedInput, hint);
+
+        const actions = element("div", "actions");
+        const submit = element("button", "button", "Crear enlace");
+        submit.type = "submit";
+        const homeLink = element("a", "button secondary", "Ver página principal");
+        homeLink.href = "./";
+        actions.append(submit, homeLink);
+        form.append(titleLabel, descriptionLabel, embedLabel, actions);
+        panel.append(warning, form);
+
+        const listPanel = element("section");
+        const heading = element("div", "section-heading");
+        heading.append(element("h2", "", "Videos guardados en este navegador"));
+        const list = element("div");
+        videos.forEach((video) => {
+          const row = element("div", "video-row");
+          const info = element("div");
+          info.append(element("p", "video-title", video.title));
+          const url = element("a", "video-link", makeLink(video.id));
+          url.href = makeLink(video.id);
+          info.append(url);
+          const controls = element("div", "row-actions");
+          const open = element("a", "button secondary small", "Abrir");
+          open.href = makeLink(video.id);
+          const remove = element("button", "button danger small", "Eliminar");
+          remove.type = "button";
+          remove.addEventListener("click", () => {
+            videos = videos.filter((item) => item.id !== video.id);
+            if (saveVideos()) render();
+          });
+          controls.append(open, remove);
+          row.append(info, controls);
+          list.append(row);
+        });
+        if (videos.length === 0) list.append(element("p", "empty", "Todavía no hay videos guardados."));
+        listPanel.append(heading, list);
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const title = titleInput.value.trim();
+          const embedUrl = safeEmbedUrl(embedInput.value.trim());
+          if (!title) {
+            titleInput.setCustomValidity("Escribe un título.");
+            titleInput.reportValidity();
+            return;
+          }
+          titleInput.setCustomValidity("");
+          if (!embedUrl) {
+            embedInput.setCustomValidity("Pega un enlace de inserción válido de Bunny Stream.");
+            embedInput.reportValidity();
+            return;
+          }
+          embedInput.setCustomValidity("");
+          let id;
+          do {
+            id = (window.crypto && typeof window.crypto.randomUUID === "function")
+              ? window.crypto.randomUUID()
+              : Date.now().toString(36) + Math.random().toString(36).slice(2);
+          } while (videos.some((item) => item.id === id));
+          videos.unshift({
+            id,
+            title,
+            description: descriptionInput.value.trim(),
+            embedUrl
+          });
+          if (saveVideos()) render();
+        });
+
+        app.append(intro, panel, listPanel);
+      }
+
+      function renderVideo(id) {
+        const video = videos.find((item) => item.id === id);
+        if (!video) {
+          const intro = element("section", "intro");
+          intro.append(element("div", "eyebrow", "Enlace de video"), element("h1", "", "No encontramos este video"));
+          intro.append(element("p", "", "Comprueba que el enlace esté completo. Si acabas de añadir el video, recuerda que esta demo solo lo guarda en el navegador donde lo creaste."));
+          const home = element("a", "button secondary", "Ir al inicio");
+          home.href = "./";
+          app.append(intro, home);
+          return;
+        }
+
+        const intro = element("section", "intro");
+        intro.append(element("div", "eyebrow", "Reproducción"), element("h1", "", video.title));
+        const player = element("div", "player-wrap");
+        const iframe = element("iframe");
+        iframe.src = safeEmbedUrl(video.embedUrl);
+        iframe.title = video.title;
+        iframe.loading = "lazy";
+        iframe.allow = "accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture";
+        iframe.allowFullscreen = true;
+        player.append(iframe);
+
+        const adSlot = element("div", "ad-slot", "ESPACIO PARA ANUNCIO");
+        const description = element("p", "video-description", video.description);
+        const shareLabel = element("div", "eyebrow", "Enlace único de este video");
+        const shareBox = element("div", "share-box");
+        const shareInput = element("input");
+        shareInput.readOnly = true;
+        shareInput.value = makeLink(video.id);
+        shareInput.setAttribute("aria-label", "Enlace para compartir el video");
+        const copy = element("button", "button secondary", "Copiar enlace");
+        copy.type = "button";
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareInput.value);
+            copy.textContent = "Copiado";
+          } catch (error) {
+            if (error instanceof Error) {
+              shareInput.select();
+              copy.textContent = "Selecciona y copia el enlace";
+            } else {
+              throw error;
+            }
+          }
+        });
+        shareBox.append(shareInput, copy);
+        app.append(intro, adSlot, player);
+        if (video.description) app.append(description);
+        app.append(adSlot.cloneNode(true), shareLabel, shareBox);
+      }
+
+      function render() {
+        app.replaceChildren();
+        if (storageErrorMessage) app.append(element("div", "notice error", storageErrorMessage));
+        if (params.get("admin") === "1") {
+          renderAdmin();
+        } else if (params.has("v")) {
+          renderVideo(params.get("v"));
+        } else {
+          renderHome();
+        }
+      }
+
+      videos = loadVideos();
+      render();
+    }());
+  </script>
+</body>
+</html>
